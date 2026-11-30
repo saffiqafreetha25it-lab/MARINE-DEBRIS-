@@ -1,0 +1,181 @@
+/* Oceanographic & Sonar Dashboard Theme Styles */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-main: #f0f6fa;
+  --card-border: #e1ebf2;
+  --text-heading: #0f172a;
+  --text-muted: #64748b;
+  --ocean-blue: #0284c7;
+  --ocean-dark: #0369a1;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-main);
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Card Styling matching mockup */
+.ocean-card {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.02);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ocean-card:hover {
+  border-color: #cbdbe8;
+}
+
+/* Subtle sonar scanline effect */
+.sonar-scanline {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 255, 0, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+}
+
+/* Radar pulse animation */
+@keyframes radar-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-radar-ping {
+  animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Clean White Title Card Ripple Animation */
+@keyframes ocean-ripple {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-ocean-ripple {
+  animation: ocean-ripple 3s cubic-bezier(0.1, 0.5, 0.2, 1) infinite;
+}
+
+.animate-ocean-ripple-delayed {
+  animation: ocean-ripple 3s cubic-bezier(0.1, 0.5, 0.2, 1) infinite;
+  animation-delay: 1.2s;
+}
+
+@keyframes title-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-title-entrance {
+  animation: title-fade-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Printable report styles */
+@media print {
+  body {
+    background: white !important;
+  }
+  aside, header, footer, #btn-export-data, #btn-generate-report, #intro-splash {
+    display: none !important;
+  }
+  #report-modal {
+    display: block !important;
+    position: static !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+  #report-modal > div {
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Laser sweep animation for uploaded sonar image analysis */
+@keyframes laser-sweep {
+  0% {
+    top: 0%;
+    opacity: 0.85;
+  }
+  50% {
+    top: 96%;
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.85;
+  }
+}
+
+.animate-laser-sweep {
+  animation: laser-sweep 2.2s ease-in-out infinite;
+  will-change: top, opacity;
+  transform: translateZ(0);
+}
+
+/* Upload dropzone styling */
+.upload-dropzone {
+  border: 2px dashed #93c5fd;
+  transition: all 0.25s ease;
+}
+
+.upload-dropzone.dragover,
+#dashboard-upload-card.dragover {
+  border-color: #2563eb !important;
+  background-color: rgba(219, 234, 254, 0.9) !important;
+  transform: scale(1.008);
+}
+

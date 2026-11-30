@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marine Debris Detection & Monitoring System | NOAA v4.2-SCI</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              50: '#f0f7fc',
+              100: '#e0eff9',
+              200: '#bce0f4',
+              300: '#82c7ec',
+              400: '#41a9e0',
+              500: '#188ecd',
+              600: '#0c72ad',
+              700: '#0b5c8d',
+              800: '#0d4e75',
+              900: '#104162',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f2f7fb] text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-blue-100">
+
+  <!-- ================= OCEANOGRAPHIC TITLE CARD (WHITE BACKGROUND, 2-5 SECONDS) ================= -->
+  <div id="intro-splash" class="hidden fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center text-slate-900 overflow-hidden transition-all duration-1000 ease-out select-none">
+    
+    <!-- Delicate Animated Water Ripple Rings on White Background -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+      <div class="w-[300px] h-[300px] rounded-full border border-blue-200/70 absolute animate-ocean-ripple"></div>
+      <div class="w-[300px] h-[300px] rounded-full border border-cyan-300/60 absolute animate-ocean-ripple-delayed"></div>
+      <div class="w-[560px] h-[560px] rounded-full border border-slate-100 absolute"></div>
+      <div class="w-[840px] h-[840px] rounded-full border border-slate-100/80 absolute"></div>
+      <div class="w-[1120px] h-[1120px] rounded-full border border-slate-50 absolute"></div>
+    </div>
+
+    <!-- Subtle Corner Oceanographic Annotations -->
+    <div class="absolute top-8 left-8 text-[11px] font-mono font-semibold tracking-wider text-slate-400 uppercase pointer-events-none">
+      NOAA Oceanographic Research
+    </div>
+    <div class="absolute top-8 right-8 text-[11px] font-mono text-slate-400 pointer-events-none">
+      RV Oceanus • Sector 4B
+    </div>
+    <div class="absolute bottom-8 left-8 text-[11px] font-mono text-slate-400 pointer-events-none">
+      Autonomous Sonar Analytics
+    </div>
+    <div class="absolute bottom-8 right-8 text-[11px] font-mono text-slate-400 pointer-events-none">
+      UTM Zone 43N • WGS 84
+    </div>
+
+    <!-- Central Title Card Box -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-2xl px-6 animate-title-entrance" id="intro-card-inner">
+      
+      <!-- Ocean Wave Emblem -->
+      <div class="relative mb-6">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-500 to-cyan-500 flex items-center justify-center text-white shadow-xl shadow-blue-500/25">
+          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+            <path d="M2 17c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+            <path d="M2 7c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- NOAA Organization Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-200/80 rounded-full mb-4">
+        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+        <span class="text-xs font-mono font-bold tracking-wider text-blue-800 uppercase">NOAA v4.2-SCI</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-xs text-slate-500 font-medium">Subsea Debris Catalog</span>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-3 leading-tight">
+        Marine Debris Detection &amp; Monitoring System
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-sm sm:text-base text-slate-500 font-medium max-w-lg mb-6 leading-relaxed">
+        Geospatial Oceanographic Sonar Pipeline &amp; Subsea Debris Catalog
+      </p>
+
+      <!-- Elegant Gradient Accent Divider -->
+      <div class="w-20 h-1 bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full"></div>
+
+    </div>
+
+  </div>
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/90 sticky top-0 z-40 px-6 py-2.5 flex items-center justify-between shadow-2xs">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-3">
+      <!-- Ocean Logo Icon -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 cursor-pointer" id="brand-logo" title="Reset to Dashboard View">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+          <path d="M2 17c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+          <path d="M2 7c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold text-slate-900 tracking-tight leading-tight cursor-pointer" id="header-title-link">
+            Marine Debris Detection &amp; Monitoring System
+          </h1>
+          <span class="px-2 py-0.5 text-[10px] font-bold tracking-wide text-cyan-800 bg-cyan-100/90 rounded border border-cyan-200 font-mono">
+            NOAA v4.2-SCI
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 font-medium">
+          Geospatial Oceanographic Sonar Pipeline &amp; Subsea Debris Catalog
+        </p>
+      </div>
+    </div>
+
+    <!-- Header Controls (Vessel, Notifications, Profile) -->
+    <div class="flex items-center gap-3">
+
+      <!-- Vessel / Sector Selector -->
+      <div class="relative">
+        <button id="vessel-selector-btn" class="flex items-center gap-3 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-left transition-colors cursor-pointer">
+          <svg class="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/>
+            <path d="M4 18 3 12h18l-1 6"/>
+            <path d="M12 4v8"/>
+            <path d="M4 12 12 4l8 8"/>
+          </svg>
+          <div>
+            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span id="vessel-name-display">RV Oceanus</span>
+              <span class="text-slate-400">•</span>
+              <span id="vessel-sector-display" class="text-slate-600 font-medium">Sector 4B</span>
+            </div>
+            <div class="text-[10px] text-slate-500 font-medium leading-none">Bathymetry</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <!-- Vessel Dropdown -->
+        <div id="vessel-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
+          <div class="px-3 py-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Active Survey Vessels</div>
+          <div class="vessel-option px-3 py-2 hover:bg-blue-50 cursor-pointer flex items-center justify-between" data-name="RV Oceanus" data-sector="Sector 4B">
+            <div>
+              <div class="font-bold text-slate-800">RV Oceanus • Sector 4B</div>
+              <div class="text-[10px] text-slate-500">Multibeam &amp; Side-scan Bathymetry</div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+          <div class="vessel-option px-3 py-2 hover:bg-blue-50 cursor-pointer flex items-center justify-between" data-name="RV Nautilus" data-sector="Sector 2A">
+            <div>
+              <div class="font-bold text-slate-800">RV Nautilus • Sector 2A</div>
+              <div class="text-[10px] text-slate-500">Shallow Continental Shelf</div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+          <div class="vessel-option px-3 py-2 hover:bg-blue-50 cursor-pointer flex items-center justify-between" data-name="NOAA Okeanos" data-sector="Sector 7C">
+            <div>
+              <div class="font-bold text-slate-800">NOAA Okeanos • Sector 7C</div>
+              <div class="text-[10px] text-slate-500">Abyssal Plain Survey</div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Bell -->
+      <div class="relative">
+        <button id="notif-btn" class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition-colors relative cursor-pointer" title="View Alerts">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center shadow-xs">
+            3
+          </span>
+        </button>
+
+        <!-- Notification Drawer -->
+        <div id="notif-drawer" class="hidden absolute right-0 mt-2 w-76 bg-white rounded-lg shadow-xl border border-slate-200 p-2.5 z-50 text-xs">
+          <div class="flex items-center justify-between px-2 py-1.5 border-b border-slate-100">
+            <span class="font-bold text-slate-800">Priority Alerts (3)</span>
+            <button id="mark-all-read-btn" class="text-[10px] text-blue-600 font-medium hover:underline">Mark all read</button>
+          </div>
+          <div class="mt-1.5 space-y-1.5">
+            <div class="p-2 hover:bg-red-50/60 rounded cursor-pointer border-l-3 border-red-500 transition-colors notif-item" data-id="MD-023">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>MD-023: Ghost Net Detected</span>
+                <span class="text-[10px] font-bold text-red-600">Priority</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">94% Confidence • Immediate review required</div>
+            </div>
+            <div class="p-2 hover:bg-emerald-50/60 rounded cursor-pointer border-l-3 border-emerald-500 transition-colors notif-item" data-id="MD-017">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>MD-017: Pipe / Ship Wreck Verified</span>
+                <span class="text-[10px] font-bold text-emerald-600">Verified</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Auto-logged to Subsea Catalog • 91% Conf.</div>
+            </div>
+            <div class="p-2 hover:bg-amber-50/60 rounded cursor-pointer border-l-3 border-amber-500 transition-colors notif-item" data-id="MD-011">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>MD-011: Unidentified Target</span>
+                <span class="text-[10px] font-bold text-amber-600">Review</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Reprocess recommended • 76% Conf.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Profile -->
+      <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200 cursor-pointer" id="user-profile-badge" title="User Profile">
+        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </div>
+        <div class="text-left">
+          <div class="text-xs font-bold text-slate-800 leading-tight">Admin</div>
+          <div class="text-[10px] text-slate-500 leading-none">System Operator</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN LAYOUT (SIDEBAR + CONTENT) ================= -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside class="w-56 bg-white border-r border-slate-200 flex flex-col justify-between p-3.5 shrink-0 select-none">
+      <!-- Navigation Menu -->
+      <nav class="space-y-1" id="sidebar-nav">
+        <!-- 1. Dashboard -->
+        <button id="nav-dashboard" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-blue-50/90 text-blue-600 font-semibold text-xs transition-all cursor-pointer text-left shadow-2xs" data-target="dashboard">
+          <svg class="w-4 h-4 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <!-- 2. Sonar Data -->
+        <button id="nav-sonar-data" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="sonar-data">
+          <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <span>Sonar Data</span>
+        </button>
+
+
+<!-- 3. Geo Map -->
+        <button id="nav-geo-map" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="geo-map">
+          <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Geo Map</span>
+        </button>
+
+        <!-- 4. Analytics -->
+        <button id="nav-analytics" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="analytics">
+          <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Analytics</span>
+        </button>
+
+        <!-- 5. Alerts -->
+        <button id="nav-alerts" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="alerts">
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span>Alerts</span>
+          </div>
+          <span class="w-4 h-4 bg-red-100 text-red-600 rounded-full text-[10px] font-bold flex items-center justify-center">
+            3
+          </span>
+        </button>
+
+        <!-- 6. Reports -->
+        <button id="nav-reports" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="reports">
+          <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Reports</span>
+        </button>
+
+        <!-- 7. Settings -->
+        <button id="nav-settings" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-all cursor-pointer text-left" data-target="settings">
+          <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Card: Cleaner Oceans -->
+      <div id="cleaner-oceans-card" class="bg-slate-50/80 hover:bg-blue-50/90 rounded-xl p-3 border border-slate-200/90 text-left cursor-pointer transition-all hover:shadow-xs group">
+        <div class="flex items-center gap-2 text-slate-800 font-bold text-xs group-hover:text-blue-600 transition-colors">
+          <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+            <path d="M2 17c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+          </svg>
+          <span>Cleaner Oceans</span>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1.5 leading-relaxed font-normal">
+          NOAA Ocean Conservation &amp; Bathymetric Monitoring Protocol
+        </p>
+        <div class="mt-2.5 flex items-center justify-between text-[10px] font-mono font-semibold text-slate-600">
+          <span>STATUS: ONLINE</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50 animate-pulse"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN CONTENT VIEWS ================= -->
+    <main id="main-content-scroll" class="flex-1 overflow-y-auto p-5 space-y-4 scroll-smooth">
+      
+            <!-- ================= VIEW 1: DASHBOARD (EXECUTIVE OVERVIEW) ================= -->
+            <!-- ================= VIEW 1: DASHBOARD (EXECUTIVE OVERVIEW) ================= -->
+      <div id="view-dashboard" class="app-view space-y-4">
+        
+        <!-- SECTION 1: TOP CONTROL & PIPELINE STATUS BAR -->
+        <section class="ocean-card p-3.5 bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded font-mono uppercase tracking-wider">SIH Acoustic AI Pipeline</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h1 class="text-xs md:text-sm font-bold text-slate-900 tracking-tight">Sonar Image Log Ingestion &amp; Real-Time AI Detection</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Shadow Validation Toggle -->
+            <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
+              <span class="text-[11px] text-slate-700 font-semibold flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <span>Acoustic Shadow:</span>
+              </span>
+              <div class="inline-flex rounded p-0.5 bg-slate-200 text-xs font-bold" role="group">
+                <button type="button" id="btn-shadow-off" class="px-2 py-0.5 text-[11px] rounded bg-white text-slate-800 shadow-xs transition-all cursor-pointer">OFF</button>
+                <button type="button" id="btn-shadow-on" class="px-2 py-0.5 text-[11px] rounded text-slate-600 hover:text-slate-900 transition-all cursor-pointer">ON</button>
+              </div>
+            </div>
+            <!-- Backend Model Health Chip -->
+            <span id="backend-health-chip" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-xs font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Acoustic AI: Ready</span>
+            </span>
+            <!-- Reset Button -->
+            <button type="button" id="dashboard-reset-btn" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold shadow-xs cursor-pointer transition-all flex items-center gap-1">
+              <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Reset</span>
+            </button>
+            <input id="dashboard-upload-input" type="file" accept="image/*,.tiff,.tif" class="hidden" />
+          </div>
+        </section>
+
+        <!-- SECTION 2: SONAR GATEKEEPER BANNER (Pass/Fail) -->
+        <section id="sonar-gatekeeper-banner" class="hidden">
+          <!-- Dynamically populated if gatekeeper rejects non-sonar images -->
+        </section>
+
+        <!-- SECTION 3: EXACT 2-COLUMN HERO VIEW (ACTIVE INFERENCE FRAME & DETECTED OBJECTS) -->
+        <div class="grid grid-cols-12 gap-3.5">
+          <!-- Left: Sonar Visual Detection Frame (5 cols) -->
+          <div class="col-span-12 lg:col-span-5 ocean-card p-3.5 flex flex-col justify-between bg-white border border-slate-200/80 shadow-xs">
+            <div>
+              <!-- Interactive Image Container -->
+              <div class="relative rounded-lg overflow-hidden border border-slate-800 bg-slate-950 aspect-[16/10] group cursor-pointer" id="dashboard-inference-preview-box" title="Click or Drag &amp; Drop to upload sonar scan">
+                <!-- Pre-upload '+' placeholder (shown before an image is uploaded) -->
+                <div id="dashboard-upload-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-300 border-2 border-dashed border-slate-700/80 hover:border-cyan-400 hover:bg-slate-900 transition-all rounded-lg cursor-pointer p-4 group z-10">
+                  <div class="w-14 h-14 rounded-full bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center text-cyan-400 group-hover:scale-110 group-hover:bg-cyan-900 group-hover:border-cyan-400 transition-all shadow-lg mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </div>
+                  <span class="font-bold text-sm text-slate-100 tracking-wide group-hover:text-cyan-300 transition-colors">Upload Sonar Image</span>
+                </div>
+
+                <img id="dashboard-frame-img" src="" alt="AI Detection Preview" class="w-full h-full object-cover transition-transform group-hover:scale-[1.02] hidden" />
+                
+                <!-- Animated Laser Sweep Line during scanning -->
+                <div id="dashboard-laser-scanline" class="hidden absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee] animate-laser-sweep z-20 pointer-events-none"></div>
+
+                <!-- Floating corner status tag -->
+                <div class="absolute bottom-2 left-2 flex items-center gap-1.5 z-20">
+                  <div id="dashboard-status-tag" class="hidden px-2 py-0.5 bg-black/70 backdrop-blur-xs rounded text-[10px] font-mono text-cyan-300 border border-cyan-500/30">
+                    <span id="dashboard-status-text">Acoustic AI • Ready</span>
+                  </div>
+                  <span id="dashboard-custom-badge" class="hidden px-2 py-0.5 bg-cyan-950/80 text-cyan-300 text-[10px] font-bold rounded font-mono border border-cyan-500/40">Custom Scan</span>
+                </div>
+              </div>
+
+              <!-- Stacked Prediction Pills Directly Underneath Image -->
+              <div id="dashboard-predictions-list" class="mt-3 space-y-1.5 text-xs">
+                <div class="p-3 rounded-lg border border-dashed border-slate-200 text-center text-slate-400 text-xs font-mono bg-slate-50/60 flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>Awaiting sonar image upload for object detection...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Detected Objects Batch List (7 cols) -->
+          <div class="col-span-12 lg:col-span-7 ocean-card p-3.5 flex flex-col justify-between bg-white border border-slate-200/80 shadow-xs">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs uppercase tracking-wide text-slate-800">Detected Objects</span>
+                  <span id="dashboard-batch-badge" class="text-[10px] text-slate-400 font-mono bg-slate-100 px-1.5 py-0.5 rounded">0 items</span>
+                </div>
+                <button class="view-all-detections-btn text-[11px] text-blue-600 hover:text-blue-800 font-semibold cursor-pointer">View All →</button>
+              </div>
+              <div class="overflow-y-auto max-h-[360px] mt-2">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="text-[10px] text-slate-400 uppercase border-b border-slate-100 bg-slate-50 font-semibold">
+                      <th class="py-2 px-3">OBJECT</th>
+                      <th class="py-2 px-3">TYPE</th>
+                      <th class="py-2 px-3">CONF.</th>
+                      <th class="py-2 px-3">LOCATION</th>
+                      <th class="py-2 px-3 text-right">STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-batch-tbody">
+                    <tr>
+                      <td colspan="5" class="py-10 text-center text-xs text-slate-400 font-mono">
+                        <div class="flex flex-col items-center justify-center gap-2">
+                          <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                          </svg>
+                          <span>No sonar image scanned yet. Upload an image above to detect subsea objects.</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: GENERATED ANOMALY REPORTS & EXPORTS -->
+        <section class="ocean-card p-3.5 bg-gradient-to-r from-blue-50/80 via-white to-sky-50/60 border border-blue-200/80 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-900">Generated Anomaly Reports &amp; Exports</h3>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Download structured anomaly audit logs, detection coordinates, and verification reports.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-download-report-txt" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors" title="Download Formatted Text Audit Report">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Report (.txt)</span>
+              </button>
+              <button type="button" id="btn-download-report-csv" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors" title="Download CSV Tabular Data">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>CSV Data</span>
+              </button>
+              <button type="button" id="btn-download-report-json" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors" title="Download JSON Full Payload">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                <span>JSON</span>
+              </button>
+              <button type="button" id="btn-download-report-pdf" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors" title="Printable Inspection Report">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Printable Report (PDF)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: COLLAPSIBLE SPATIAL BATHYMETRIC MAP & DETAILED ANOMALY AUDIT -->
+        <section class="ocean-card p-3.5 bg-white border border-slate-200/80 shadow-xs">
+          <div class="flex items-center justify-between cursor-pointer" id="toggle-map-audit-drawer">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-800">
+                Spatial Bathymetric Map &amp; Anomaly Verification Audit
+              </span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono">Sector 4B • UTM 43N</span>
+            </div>
+            <button type="button" class="text-xs text-blue-600 font-semibold hover:text-blue-800 flex items-center gap-1 cursor-pointer">
+              <span id="toggle-map-audit-label">Show Map &amp; Audit</span>
+              <svg id="toggle-map-audit-icon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <div id="map-audit-drawer-content" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-4">
+            <!-- Map Container -->
+            <div class="relative rounded-lg overflow-hidden border border-slate-200 min-h-[360px]">
+              <div id="map-container" class="w-full h-full min-h-[360px]"></div>
+              <div id="map-geolocation-status-banner" class="absolute bottom-3 inset-x-4 p-2 rounded-lg bg-slate-900/90 text-white text-[11px] font-mono border border-slate-700/80 backdrop-blur-xs flex items-center justify-between shadow-lg pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <span id="map-geo-text" class="text-slate-200">Showing default survey grid • Geolocation sync ready</span>
+                </div>
+                <span id="map-geo-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Sector 4B</span>
+              </div>
+            </div>
+
+            <!-- Detection Summary Card -->
+            <div id="detection-summary-section" class="p-3 bg-slate-50/60 rounded-lg border border-slate-200/80">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-200/60 flex items-center justify-between">
+                <span>DETECTION &amp; SYSTEM SUMMARY</span>
+                <span id="summary-last-updated" class="font-mono text-slate-400 lowercase font-normal">ready</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mt-2.5">
+                <div class="p-2 bg-white rounded border border-slate-200 text-center">
+                  <span class="text-[10px] font-semibold text-slate-400 uppercase">Total Objects</span>
+                  <div id="sum-total-objects" class="text-lg font-bold text-slate-900 mt-0.5">38</div>
+                </div>
+                <div class="p-2 bg-blue-50/60 rounded border border-blue-200 text-center">
+                  <span class="text-[10px] font-semibold text-blue-600 uppercase">Known Targets</span>
+                  <div id="sum-known-targets" class="text-lg font-bold text-blue-900 mt-0.5">29</div>
+                </div>
+                <div class="p-2 bg-amber-50/60 rounded border border-amber-200 text-center">
+                  <span class="text-[10px] font-semibold text-amber-600 uppercase">Anomalies</span>
+                  <div id="sum-anomalies" class="text-lg font-bold text-amber-900 mt-0.5">3</div>
+                </div>
+                <div class="p-2 bg-emerald-50/60 rounded border border-emerald-200 text-center">
+                  <span class="text-[10px] font-semibold text-emerald-600 uppercase">Shadow Verified</span>
+                  <div id="sum-verified-shadow" class="text-lg font-bold text-emerald-900 mt-0.5">29</div>
+                </div>
+                <div class="p-2 bg-orange-50/60 rounded border border-orange-200 text-center">
+                  <span class="text-[10px] font-semibold text-orange-600 uppercase">Needs Review</span>
+                  <div id="sum-needs-review" class="text-lg font-bold text-orange-900 mt-0.5">6</div>
+                </div>
+                <div class="p-2 bg-white rounded border border-slate-200 text-center">
+                  <span class="text-[10px] font-semibold text-slate-400 uppercase">AI Executed</span>
+                  <div id="sum-ai-executed" class="text-xs font-bold text-emerald-600 mt-1 font-mono">READY</div>
+                </div>
+                <div class="p-2 bg-white rounded border border-slate-200 text-center">
+                  <span class="text-[10px] font-semibold text-slate-400 uppercase">Shadow Mode</span>
+                  <div id="sum-shadow-mode" class="text-xs font-bold text-slate-700 mt-1 font-mono">OFF</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Anomaly Audit Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[10px] text-slate-400 uppercase border-b border-slate-100 bg-slate-50 font-semibold">
+                    <th class="py-2.5 px-3">TARGET ID</th>
+                    <th class="py-2.5 px-3">CLASS / LABEL</th>
+                    <th class="py-2.5 px-3">BOUNDING BOX</th>
+                    <th class="py-2.5 px-3">AI CONFIDENCE</th>
+                    <th class="py-2.5 px-3">SHADOW SCORE</th>
+                    <th class="py-2.5 px-3">COMBINED CONFIDENCE</th>
+                    <th class="py-2.5 px-3">SHADOW STATUS</th>
+                    <th class="py-2.5 px-3 text-right">ANOMALY STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="anomaly-results-tbody">
+                  <tr>
+                    <td colspan="8" class="py-6 text-center text-xs text-slate-400">
+                      Upload a raw sonar image scan above or click &quot;Upload Scan&quot; to inspect targets and verify acoustic shadows.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: ADVANCED SYSTEM TELEMETRY ACCORDION -->
+        <div class="ocean-card p-3 bg-slate-50/50 border border-slate-200/80 rounded-xl">
+          <details class="text-xs group">
+            <summary class="font-bold text-slate-700 cursor-pointer flex items-center justify-between py-1 select-none">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-blue-600">⚡</span>
+                <span>System Architecture &amp; Acoustic Verification Diagnostics</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] text-slate-600">
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <div class="text-[10px] uppercase text-slate-400 font-bold">Gatekeeper Decision</div>
+                <div id="adv-gate-decision" class="font-bold text-slate-800 mt-1">Ready for Ingestion</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Threshold: &ge;60.0%</div>
+              </div>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <div class="text-[10px] uppercase text-slate-400 font-bold">Gatekeeper Score</div>
+                <div id="adv-gate-score" class="font-bold text-emerald-600 mt-1">--%</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Acoustic Texture Analysis</div>
+              </div>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <div class="text-[10px] uppercase text-slate-400 font-bold">Model Inference Latency</div>
+                <div id="adv-ai-speed" class="font-bold text-slate-800 mt-1">-- ms</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Dual-pass Acoustic AI Engine</div>
+              </div>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                <div class="text-[10px] uppercase text-slate-400 font-bold">Acoustic Shadow Status</div>
+                <div id="adv-shadow-state" class="font-bold text-slate-800 mt-1">OFF (Model Detection Only)</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Physical Swath Gradient</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+      </div>
+
+      <!-- ================= VIEW 2: SONAR DATA (STANDALONE SUITE) ================= -->
+      <div id="view-sonar-data" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span>Sonar Data &amp; Hydrographic Pipeline</span>
+            </h2>
+            <p class="text-xs text-slate-500">Dual-channel acoustic stream, slant-range correction, dynamic range normalization, and AI target localization</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-semibold shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Acoustic Stream Active
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-mono text-[11px] font-medium">
+              Hydrographic Sync: OK
+            </span>
+          </div>
+        </div>
+
+        <!-- 3-Stage Pipeline Full-Width -->
+        <div class="ocean-card p-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="font-bold text-xs uppercase tracking-wide text-slate-800">Sonar Image Analysis Workflow</span>
+              <span class="workflow-upload-badge hidden px-2 py-0.5 text-[10px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 rounded font-semibold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="workflow-upload-name">Custom Scan Active</span>
+              </span>
+            </div>
+            <span class="px-2.5 py-0.5 text-[10px] font-mono text-cyan-800 bg-cyan-50 border border-cyan-200 rounded font-semibold">Pipeline: Autonomous Sonar Debris Detector</span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-11 gap-3 items-center">
+            <!-- Step 1 -->
+            <div class="sonar-stage-card col-span-3 cursor-pointer rounded-xl border border-slate-200 overflow-hidden bg-slate-900 p-2 transition-all hover:border-blue-400 hover:shadow-md" data-stage="1">
+              <div class="flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-slate-300">
+                <span>1. Original Sonar Image</span>
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+              </div>
+              <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-lg bg-black group">
+                <img class="sonar-stage-1-img w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" src="assets/sonar_raw.png" alt="Original Sonar" />
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <span class="px-2.5 py-1 bg-blue-600/90 text-white text-[11px] font-mono rounded shadow flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                    Click to Inspect
+                  </span>
+                </div>
+              </div>
+              <div class="sonar-stage-1-desc px-2 py-2 text-[11px] text-slate-400 text-center font-mono">
+                Raw side-scan acoustic stream
+              </div>
+            </div>
+
+            <div class="col-span-1 flex justify-center text-slate-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="sonar-stage-card col-span-3 cursor-pointer rounded-xl border border-slate-200 overflow-hidden bg-slate-900 p-2 transition-all hover:border-blue-400 hover:shadow-md" data-stage="2">
+              <div class="flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-cyan-300">
+                <span>2. After Enhancement</span>
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              </div>
+              <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-lg bg-black group">
+                <img class="sonar-stage-2-img w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" src="assets/sonar_enhanced.png" alt="Enhanced Sonar" />
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <span class="px-2.5 py-1 bg-cyan-600/90 text-white text-[11px] font-mono rounded shadow flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                    Click to Inspect
+                  </span>
+                </div>
+              </div>
+              <div class="sonar-stage-2-desc px-2 py-2 text-[11px] text-slate-400 text-center font-mono">
+                Denoised + Normalised Target
+              </div>
+            </div>
+
+            <div class="col-span-1 flex justify-center text-slate-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="sonar-stage-card col-span-3 cursor-pointer rounded-xl border-2 border-emerald-500 overflow-hidden bg-slate-900 p-2 transition-all shadow-md" data-stage="3">
+              <div class="flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-emerald-300">
+                <span>3. AI Detection Result</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-lg bg-black group">
+                <img class="sonar-stage-3-img w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" src="assets/sonar_detection.png" alt="AI Detection" />
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <span class="px-2.5 py-1 bg-emerald-600/90 text-white text-[11px] font-mono rounded shadow flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                    Click to Inspect
+                  </span>
+                </div>
+              </div>
+              <div class="sonar-stage-3-desc px-2 py-2 text-[11px] text-emerald-400 text-center font-mono font-semibold">
+                AI Detection + Confidence Scores
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= VIEW 3: GEO MAP (EXPANDED FULL-SCREEN SUITE) ================= -->
+      <div id="view-geo-map" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Geospatial Bathymetric Ocean Map</span>
+            </h2>
+            <p class="text-xs text-slate-500">Sector 4B Subsea Survey Grid • UTM Zone 43N • WGS 84 Datum</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> High Conf.</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Medium Conf.</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> Priority Alert</span>
+          </div>
+        </div>
+
+        <!-- Full-Size Map Card -->
+        <div class="ocean-card overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-white">
+            <span class="font-bold text-xs uppercase tracking-wide text-slate-800">Sector 4B High-Resolution Bathymetry</span>
+            <span class="text-xs font-mono text-slate-500">Swath Coverage: 12.4 km²</span>
+          </div>
+          <div id="full-geo-map-container" class="relative w-full h-[520px]">
+            <!-- Cloned or rendered interactive canvas -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 4: ANALYTICS (DEEP METRICS SUITE) ================= -->
+      <div id="view-analytics" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span>Oceanographic Analytics &amp; Statistical Models</span>
+            </h2>
+            <p class="text-xs text-slate-500">Detection frequency trends, confidence distribution, and acoustic scan quality</p>
+          </div>
+          <button class="px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-semibold cursor-pointer" id="export-analytics-btn">
+            Export Summary Data
+          </button>
+        </div>
+
+        <!-- 3-Column Charts Grid -->
+        <div class="grid grid-cols-12 gap-3.5">
+          <!-- Detection Trend -->
+          <div class="col-span-6 ocean-card p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <span class="font-bold text-xs uppercase tracking-wide text-slate-800">Detection Trend (7-Day Window)</span>
+                <span class="text-xs font-medium text-slate-500">28 Aug – 04 Sep</span>
+              </div>
+              <div class="flex items-center gap-4 mt-3 text-xs text-slate-600">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Total Detections</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> High Confidence</span>
+              </div>
+              <div class="h-56 mt-4">
+                <canvas id="analyticsTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confidence Donut -->
+          <div class="col-span-3 ocean-card p-4 flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-xs uppercase tracking-wide text-slate-800 pb-2 border-b border-slate-100">
+                Confidence Breakdown
+              </div>
+              <div class="relative h-44 my-2 flex items-center justify-center">
+                <canvas id="analyticsConfChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span class="text-2xl font-bold text-slate-900 leading-none">76%</span>
+                  <span class="text-[9px] font-bold text-slate-400 tracking-wider mt-0.5">HIGH CONF.</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                <div class="flex justify-between"><span>● High (≥70%)</span><span class="font-bold">76%</span></div>
+                <div class="flex justify-between"><span>● Med (50–69%)</span><span class="font-bold">18%</span></div>
+                <div class="flex justify-between"><span>● Low (&lt;50%)</span><span class="font-bold">6%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scan Quality Donut -->
+          <div class="col-span-3 ocean-card p-4 flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-xs uppercase tracking-wide text-slate-800 pb-2 border-b border-slate-100">
+                Scan Acoustic Quality
+              </div>
+              <div class="relative h-44 my-2 flex items-center justify-center">
+                <canvas id="analyticsQualityChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span class="text-2xl font-bold text-slate-900 leading-none">92%</span>
+                  <span class="text-[9px] font-bold text-slate-400 tracking-wider mt-0.5">GOOD</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                <div class="flex justify-between"><span>● Good</span><span class="font-bold">92%</span></div>
+                <div class="flex justify-between"><span>● Noisy</span><span class="font-bold">5%</span></div>
+                <div class="flex justify-between"><span>● Reprocess</span><span class="font-bold">3%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Debris Class Breakdown Cards -->
+        <div class="grid grid-cols-4 gap-3.5">
+          <div class="ocean-card p-3.5 bg-blue-50/40 border-blue-200">
+            <span class="text-[10px] uppercase font-bold text-blue-600">Pipe</span>
+            <div class="text-xl font-bold text-slate-900 mt-1">16 Targets</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">42% of total catalog</div>
+          </div>
+          <div class="ocean-card p-3.5 bg-red-50/40 border-red-200">
+            <span class="text-[10px] uppercase font-bold text-red-600">Fishing Nets / Gear</span>
+            <div class="text-xl font-bold text-slate-900 mt-1">12 Targets</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">31% • High hazard</div>
+          </div>
+          <div class="ocean-card p-3.5 bg-slate-50 border-slate-200">
+            <span class="text-[10px] uppercase font-bold text-slate-600">Ship Wreck</span>
+            <div class="text-xl font-bold text-slate-900 mt-1">7 Targets</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">18% • Hull &amp; wreckage</div>
+          </div>
+          <div class="ocean-card p-3.5 bg-amber-50/40 border-amber-200">
+            <span class="text-[10px] uppercase font-bold text-amber-600">Unclassified</span>
+            <div class="text-xl font-bold text-slate-900 mt-1">3 Targets</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">9% • Review required</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 5: ALERTS (HAZARD COMMAND CENTER) ================= -->
+      <div id="view-alerts" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>Subsea Hazard &amp; Priority Alerts Center</span>
+            </h2>
+            <p class="text-xs text-slate-500">Autonomous hazard classification, benthic entanglement alerts, and retrieval queue</p>
+          </div>
+          <span class="px-2.5 py-1 bg-red-100 text-red-700 font-bold rounded text-xs">3 Active Priority Alarms</span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Alert 1 -->
+          <div class="ocean-card p-4 border-l-4 border-l-red-500 bg-red-50/20 flex items-start justify-between">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center font-bold shrink-0 text-sm">!</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 font-mono text-sm">MD-023</span>
+                  <span class="font-semibold text-slate-800 text-xs">Ghost Fishing Net / Leadline Entanglement</span>
+                  <span class="px-2 py-0.5 bg-red-100 text-red-700 font-bold text-[10px] rounded">PRIORITY</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+                  High-reflectivity acoustic signature with 44m acoustic shadow indicates large submerged trawl net with high benthic entanglement hazard. Recommended extraction within 72 hours.
+                </p>
+                <div class="flex items-center gap-4 mt-2 text-[11px] font-mono text-slate-500">
+                  <span>Location: 9.8421° N, 76.2276° E</span>
+                  <span>Depth: 12.4 m</span>
+                  <span>Confidence: 94%</span>
+                  <span>Time: 10:42 AM</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer quick-locate-btn" data-id="MD-023">
+                Locate on Map
+              </button>
+              <button class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-semibold cursor-pointer" onclick="alert('ROV extraction ticket generated for MD-023!')">
+                Dispatch ROV
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert 2 -->
+          <div class="ocean-card p-4 border-l-4 border-l-emerald-500 bg-emerald-50/20 flex items-start justify-between">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold shrink-0 text-sm">✓</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 font-mono text-sm">MD-017</span>
+                  <span class="font-semibold text-slate-800 text-xs">Pipe / Ship Wreck</span>
+                  <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded">VERIFIED</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+                  Acoustic target matches submerged industrial pipe and shipwreck wreckage. Verified and cataloged into Sector 4B debris database.
+                </p>
+                <div class="flex items-center gap-4 mt-2 text-[11px] font-mono text-slate-500">
+                  <span>Location: 9.8142° N, 76.1920° E</span>
+                  <span>Depth: 13.6 m</span>
+                  <span>Confidence: 91%</span>
+                  <span>Time: 09:18 AM</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer quick-locate-btn" data-id="MD-017">
+                Locate on Map
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert 3 -->
+          <div class="ocean-card p-4 border-l-4 border-l-amber-500 bg-amber-50/20 flex items-start justify-between">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold shrink-0 text-sm">?</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 font-mono text-sm">MD-011</span>
+                  <span class="font-semibold text-slate-800 text-xs">Unidentified Submerged Acoustic Target</span>
+                  <span class="px-2 py-0.5 bg-amber-100 text-amber-700 font-bold text-[10px] rounded">REVIEW</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+                  Acoustic signature is partially obstructed by sand ripple reverberation. Recommend secondary high-frequency 500 kHz pass.
+                </p>
+                <div class="flex items-center gap-4 mt-2 text-[11px] font-mono text-slate-500">
+                  <span>Location: 9.8080° N, 76.1850° E</span>
+                  <span>Depth: 24.5 m</span>
+                  <span>Confidence: 76%</span>
+                  <span>Time: 08:27 AM</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer quick-locate-btn" data-id="MD-011">
+                Locate on Map
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 6: REPORTS (STANDALONE SUITE) ================= -->
+      <div id="view-reports" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>NOAA Oceanographic Assessment Reports</span>
+            </h2>
+            <p class="text-xs text-slate-500">Formal subsea debris catalog summary, habitat preservation metrics, and print export</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer" onclick="window.print()">
+              Print / Save PDF
+            </button>
+            <button class="px-3.5 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-semibold cursor-pointer" id="export-report-csv-btn">
+              Download CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Embedded Report Document -->
+        <div class="ocean-card p-6 bg-white max-w-4xl mx-auto space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+              <span class="text-[10px] font-mono font-bold tracking-widest text-blue-700 uppercase">NOAA Marine Debris Program</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-0.5">Sector 4B Subsea Debris Assessment &amp; Classification Report</h3>
+              <div class="text-xs text-slate-500 mt-1">Autonomous Multibeam &amp; Side-Scan Sonar Telemetry Evaluation • Sep 2025</div>
+            </div>
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2.5 py-1 rounded">Doc #NOAA-4B-98421</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 text-xs">
+            <div>
+              <div class="text-slate-400 text-[10px] uppercase font-semibold">Survey Vessel</div>
+              <div class="font-bold text-slate-800 mt-0.5">RV Oceanus (Sector 4B)</div>
+            </div>
+            <div>
+              <div class="text-slate-400 text-[10px] uppercase font-semibold">Total Area Covered</div>
+              <div class="font-bold text-slate-800 mt-0.5">12.4 km² (100% swath)</div>
+            </div>
+            <div>
+              <div class="text-slate-400 text-[10px] uppercase font-semibold">Total Cataloged Debris</div>
+              <div class="font-bold text-slate-800 mt-0.5">38 Objects (29 High Conf.)</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wide mb-2">Priority Targets Requiring Retrieval</h4>
+            <table class="w-full border border-slate-200 rounded text-xs">
+              <thead class="bg-slate-50 text-[10px] text-slate-500 uppercase font-semibold">
+                <tr>
+                  <th class="p-2 text-left">ID</th>
+                  <th class="p-2 text-left">Type</th>
+                  <th class="p-2 text-left">Coordinates</th>
+                  <th class="p-2 text-left">Depth</th>
+                  <th class="p-2 text-left">Confidence</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-[11px]">
+                <tr>
+                  <td class="p-2 font-mono font-bold text-red-600">MD-023</td>
+                  <td class="p-2 font-medium">Discarded Fishing Net / Ghost Gear</td>
+                  <td class="p-2 font-mono text-slate-600">9.8421°N, 76.2276°E</td>
+                  <td class="p-2">12.4 m</td>
+                  <td class="p-2 font-bold text-emerald-600">94%</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-mono font-bold text-emerald-600">MD-022</td>
+                  <td class="p-2 font-medium">Subsea Steel Pipe Segment</td>
+                  <td class="p-2 font-mono text-slate-600">9.8367°N, 76.2214°E</td>
+                  <td class="p-2">14.2 m</td>
+                  <td class="p-2 font-bold text-emerald-600">87%</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-mono font-bold text-emerald-600">MD-021</td>
+                  <td class="p-2 font-medium">Subsea Steel Drum / Canister</td>
+                  <td class="p-2 font-mono text-slate-600">9.8302°N, 76.2148°E</td>
+                  <td class="p-2">18.7 m</td>
+                  <td class="p-2 font-bold text-emerald-600">76%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-900 text-xs leading-relaxed">
+            <strong>Environmental Recommendation:</strong> Ghost fishing gear MD-023 exhibits high entanglement hazard for benthic ecosystems. Dispatching ROV extraction vessel recommended within 72 hours.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 7: SETTINGS (FULL SYSTEM CONFIGURATION) ================= -->
+      <div id="view-settings" class="app-view space-y-4 hidden">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>System &amp; Pipeline Configuration</span>
+            </h2>
+            <p class="text-xs text-slate-500">Towfish acoustic frequencies, neural model parameters, and interface preferences</p>
+          </div>
+        </div>
+
+        <div class="ocean-card p-5 max-w-3xl space-y-5">
+          <!-- Acoustic Frequency -->
+          <div class="space-y-2">
+            <label class="font-bold text-slate-800 text-xs flex justify-between">
+              <span>Towfish Acoustic Frequency</span>
+              <span class="text-blue-600 font-mono">500 kHz (Subsea High-Res)</span>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button class="frequency-opt py-2.5 px-4 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-800 font-semibold text-xs text-center cursor-pointer">
+                500 kHz (Subsea High-Res)
+              </button>
+              <button class="frequency-opt py-2.5 px-4 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-xs text-center cursor-pointer">
+                100 kHz (Wide Swath Survey)
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Confidence Threshold -->
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <div class="flex justify-between items-center text-xs">
+              <label class="font-bold text-slate-800">Acoustic Detection Confidence Threshold</label>
+              <span id="page-setting-conf-display" class="font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">70%</span>
+            </div>
+            <input id="page-setting-conf-slider" type="range" min="50" max="95" value="70" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>50% (High Recall)</span>
+              <span>70% (NOAA Baseline)</span>
+              <span>95% (Zero False Positives)</span>
+            </div>
+          </div>
+
+          <!-- Overlays & Alarms -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
+            <label class="font-bold text-slate-800 block">Sensor &amp; Overlay Settings</label>
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 cursor-pointer hover:bg-slate-100">
+              <span class="text-slate-700">Display Bathymetric Depth Contours (10m, 15m, 25m)</span>
+              <input type="checkbox" checked class="w-4 h-4 text-blue-600 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 cursor-pointer hover:bg-slate-100">
+              <span class="text-slate-700">Audible Ping on Priority Debris Detection</span>
+              <input type="checkbox" checked class="w-4 h-4 text-blue-600 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 cursor-pointer hover:bg-slate-100">
+              <span class="text-slate-700">Live Towfish Swath Simulation</span>
+              <input type="checkbox" checked class="w-4 h-4 text-blue-600 rounded cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <button id="page-reset-settings-btn" class="text-xs text-slate-500 hover:text-slate-700 font-medium cursor-pointer">Reset Defaults</button>
+              <span class="text-slate-300">|</span>
+              <button id="page-replay-splash-btn" class="text-xs text-blue-600 hover:text-blue-800 font-medium cursor-pointer flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Replay Title Card</span>
+              </button>
+            </div>
+            <button id="page-save-settings-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs transition-colors cursor-pointer shadow-xs">
+              Save Configuration
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/90 px-6 py-2.5 flex items-center justify-between text-xs text-slate-500 z-30">
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-slate-700">NOAA Marine Debris Program</span>
+      <span class="text-slate-300">|</span>
+      <span>Autonomous Sonar Analytics &amp; Deep-Sea Classification</span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button id="btn-generate-report" class="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-semibold transition-colors shadow-2xs cursor-pointer">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Generate Report</span>
+      </button>
+
+      <button id="btn-export-data" class="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors shadow-xs cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+        </svg>
+        <span>Export Data</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+  
+  <!-- 1. Sonar Stage Inspector Modal -->
+  <div id="sonar-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-3xl w-full text-white shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="font-bold text-sm text-cyan-400">Step Inspection</h3>
+          <p id="modal-desc" class="text-xs text-slate-400 mt-1 max-w-xl"></p>
+        </div>
+        <button id="close-sonar-modal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-4 flex flex-col items-center bg-black">
+        <img id="modal-img" src="" alt="Expanded Sonar Inspection" class="max-h-[60vh] object-contain rounded border border-slate-800" />
+      </div>
+      <div class="p-3 bg-slate-900/90 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span class="font-mono">Sensor: Edgetech 4200 Dual-Frequency (500 kHz)</span>
+        <span class="font-mono">Pipeline: Autonomous Sonar Detection Engine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Full Debris Catalog Modal (Triggered by 'View All') -->
+  <div id="catalog-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl overflow-hidden border border-slate-200 text-slate-800 flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">Subsea Debris Catalog (38 Items)</h3>
+          <div class="text-[11px] text-slate-500">Sector 4B Full Bathymetric Inventory &amp; Acoustic Targets</div>
+        </div>
+        <button id="close-catalog-modal" class="w-7 h-7 rounded hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 border-b border-slate-100 bg-white flex items-center justify-between gap-3 text-xs">
+        <input id="catalog-search" type="text" placeholder="Search by ID, class, or coordinate..." class="flex-1 px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500" />
+        <div class="flex items-center gap-1.5">
+          <button class="catalog-filter-btn px-2.5 py-1 rounded bg-blue-600 text-white font-medium text-xs cursor-pointer" data-filter="All">All (38)</button>
+          <button class="catalog-filter-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs cursor-pointer" data-filter="Fishing Net">Fishing Nets</button>
+          <button class="catalog-filter-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs cursor-pointer" data-filter="Pipe">Pipes</button>
+          <button class="catalog-filter-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs cursor-pointer" data-filter="Ship Wreck">Ship Wrecks</button>
+          <button class="catalog-filter-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs cursor-pointer" data-filter="Cylinder">Cylinders</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="text-[10px] text-slate-400 uppercase border-b border-slate-200 bg-slate-50 font-semibold">
+              <th class="py-2.5 px-3">Object ID</th>
+              <th class="py-2.5 px-3">Classification</th>
+              <th class="py-2.5 px-3">Confidence</th>
+              <th class="py-2.5 px-3">Coordinates</th>
+              <th class="py-2.5 px-3">Depth</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-modal-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Cleaner Oceans Conservation Protocol Modal -->
+  <div id="cleaner-oceans-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-xl w-full shadow-2xl overflow-hidden border border-slate-200 text-slate-800">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-blue-600 to-cyan-600 text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+              <path d="M2 17c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.2 0 1.9.5 2.5 1"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">NOAA Cleaner Oceans Initiative</h3>
+            <div class="text-[11px] text-cyan-100">Subsea Debris Remediation &amp; Benthic Habitat Protection</div>
+          </div>
+        </div>
+        <button id="close-cleaner-oceans-modal" class="w-7 h-7 rounded hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs text-slate-600">
+        <p class="leading-relaxed">
+          The <strong>NOAA Marine Debris Program</strong> leads national and international efforts to research, prevent, and remove marine debris to protect our ocean and coastal waters.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-blue-50 rounded-lg border border-blue-100">
+            <div class="text-[10px] uppercase font-bold text-blue-600">Active Sector 4B Coverage</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">12.4 km²</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">100% swath acoustics verified</div>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+            <div class="text-[10px] uppercase font-bold text-emerald-600">Ghost Gear Extraction</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">3 Targets</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Queued for ROV retrieval</div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <div class="font-bold text-slate-800 text-xs mb-1">Operational Telemetry</div>
+          <div class="space-y-1 font-mono text-[11px] text-slate-600">
+            <div>Vessel: RV Oceanus (Callsign: WDE-4412)</div>
+            <div>Bathymetric Grid: UTM Zone 43N • WGS 84 Datum</div>
+            <div>AI Sensor Array: High-Resolution Side-Scan Sonar + Acoustic AI Engine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button id="dismiss-cleaner-oceans-modal" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold text-xs transition-colors cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sonar High-Resolution Inspection Modal -->
+  <div id="sonar-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></span>
+          <h3 id="modal-title" class="text-base font-bold text-white font-mono">Acoustic Stage Inspection</h3>
+        </div>
+        <button id="close-sonar-modal" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1 flex flex-col items-center bg-black/60">
+        <div class="w-full max-h-[60vh] flex items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-black">
+          <img id="modal-img" src="" alt="Inspection Zoom" class="max-w-full max-h-[58vh] object-contain" />
+        </div>
+        <p id="modal-desc" class="mt-4 text-xs text-slate-300 font-mono leading-relaxed text-center max-w-2xl"></p>
+      </div>
+      <div class="px-6 py-3 border-t border-slate-800 flex justify-between items-center bg-slate-900/90 text-xs text-slate-400 font-mono">
+        <span>High-Resolution Hydrographic Viewer</span>
+        <button onclick="document.getElementById('sonar-modal').classList.add('hidden');document.getElementById('sonar-modal').classList.remove('flex')" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition cursor-pointer">Close Inspection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Printable Inspection Report Modal -->
+  <div id="printable-report-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl overflow-hidden border border-slate-200 text-slate-800 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
+            SIH
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Hydrographic Acoustic Inspection Report</h3>
+            <div class="text-[11px] text-slate-500 font-mono">AI Marine Debris Detection &amp; Shadow Verification Audit</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-trigger-print" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Print Report</span>
+          </button>
+          <button id="close-printable-modal" class="w-7 h-7 rounded hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="printable-report-content" class="flex-1 overflow-y-auto p-6 space-y-4 font-sans text-xs">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/sonar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
